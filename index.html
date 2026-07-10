@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翠翠小精靈的數學空間：兩點的距離與中點</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            box-sizing: border-box; 
+        }
+        body { 
+            background-color: #FFFDF5; 
+            color: #5D5D5D; 
+            margin: 0; 
+            line-height: 1.6; 
+        }
+        
+        p, li, label, input, button, span, div { 
+            font-size: 20px !important; 
+        }
+        .text-22 { font-size: 22px !important; }
+        .text-24 { font-size: 24px !important; }
+        .text-28 { font-size: 28px !important; }
+        .text-32 { font-size: 32px !important; }
+        .text-34 { font-size: 34px !important; }
+        .text-48 { font-size: 48px !important; }
+
+        .magic-card {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(250, 208, 201, 0.2);
+            border: 2px solid #FAD0C9;
+            padding: 40px;
+            margin-bottom: 40px;
+            transition: transform 0.3s ease;
+        }
+        .magic-card:hover { 
+            transform: translateY(-3px); 
+        }
+
+        .axis-line {
+            stroke: #A8D8EA;
+            stroke-width: 4;
+            stroke-linecap: round;
+        }
+        .arrow-head {
+            fill: #A8D8EA;
+        }
+
+        /* 讓小精靈超級巨大溢出圓形，更顯活潑童趣 */
+        .text-17xl {
+            font-size: 11rem !important; 
+            line-height: 1 !important;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 12px;
+            background: #F3F0DF;
+            border-radius: 10px;
+        }
+        
+        /* A 點專屬：粉紅色 Thumb */
+        #sliderA::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #FAD0C9;
+            cursor: pointer;
+            margin-top: -10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        /* B 點專屬：天藍色 Thumb */
+        #sliderB::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #A8D8EA;
+            cursor: pointer;
+            margin-top: -10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #sliderMidA::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #FAD0C9;
+            cursor: pointer;
+            margin-top: -10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #sliderMidB::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #A8D8EA;
+            cursor: pointer;
+            margin-top: -10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        #sliderA::-moz-range-thumb {
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #FAD0C9;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #sliderB::-moz-range-thumb {
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #A8D8EA;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #sliderMidA::-moz-range-thumb {
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #FAD0C9;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        #sliderMidB::-moz-range-thumb {
+            height: 32px;
+            width: 32px;
+            border-radius: 50%;
+            background: #A8D8EA;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-12">
+
+    <!-- Header 區 -->
+    <header class="text-center mb-16">
+        <h1 class="text-32 font-bold text-[#FF8B8B] mb-4">✨ 翠翠小精靈的數學空間 🌸</h1>
+        <div class="text-28 font-bold text-[#6D6D6D]">兩點的距離與中點</div>
+    </header>
+
+    <main class="max-w-5xl mx-auto">
+        
+        <section class="magic-card flex flex-col md:flex-row items-center gap-8 bg-[#FFF9F9] border-2 border-[#FAD0C9] overflow-visible">
+            <div class="w-24 h-24 md:w-28 md:h-28 bg-[#FAD0C9] rounded-full flex items-center justify-center shadow-lg border-4 border-white animate-bounce-slow flex-shrink-0 relative overflow-visible">
+                <span class="text-17xl absolute select-none pb-4">🧚‍♀️</span>
+            </div>
+            <div class="z-10">
+                <p class="font-bold text-24 mb-2 text-[#FF8B8B]">哈囉！我是翠翠小精靈 ✨</p>
+                <p class="text-22">歡迎來到我的數學空間！今天我們要一起探索數線上的幾何秘密。這裡沒有枯燥的死記死背，我們將透過觀察與操作來發現數學的真實長相。準備好了嗎？出發吧！🌈</p>
+            </div>
+        </section>
+
+        <section class="magic-card bg-[#F5F9FC] border-[#A8D8EA]">
+            <h3 class="text-28 font-bold text-[#7296B1] mb-4"><i class="fa-solid fa-map-location-dot"></i> 本單元探險路徑</h3>
+            <ul class="list-disc pl-8 space-y-2">
+                <li>第一站：探秘兩點間的「距離」（三種好玩的空間位置）</li>
+                <li>第二站：距離大發現（互動探究與 5 題隨堂熱身）</li>
+                <li>第三站：尋找線段的「中點」（用散步法直覺推理）</li>
+                <li>第四站：中點大體驗（獨立互動區與雙關卡暖身）</li>
+                <li>終點站：魔法試煉（10 題迷思概念挑戰題與錯題寶典）</li>
+            </ul>
+        </section>
+
+        <section class="magic-card">
+            <h2 class="text-28 font-bold text-[#FF8B8B] mb-6"><i class="fa-solid fa-ruler"></i> 第一站：兩點間的距離</h2>
+            <p class="mb-6">在數學上，數線就像一條神奇的尺，每個數都有一個位置。而「距離」就是兩點之間所夾的**長度**。長度一定是正的，不可能是負的喔！底下我們加上了清晰的每格刻度，你可以一邊看一邊數數看格子喔：</p>
+
+            <div class="space-y-12">
+                <!-- 情況 1 -->
+                <div class="p-6 bg-[#FFFDF9] rounded-2xl border border-[#FAD0C9]">
+                    <h4 class="font-bold text-24 text-[#E88A8A] mb-4">🌟 情況一：正數與正數（都在右邊）</h4>
+                    <p class="mb-4 text-22">小兔子從 A(2) 想要跳到 B(8)。因為數線上有固定的刻度，我們可以直接一格一格數格子，發現剛好差了 6 格。這跟我們用右邊大數減去左邊小數算出來的一模一樣喔！</p>
+                    <p class="font-bold bg-white p-3 rounded-lg border border-dashed border-[#FAD0C9] text-center text-22 text-[#FF8B8B]">
+                        計算過程：8 - 2 = 6 個單位長度
+                    </p>
+                    <svg viewBox="0 0 1000 130" class="w-full h-28 mt-4">
+                        <line x1="50" y1="60" x2="950" y2="60" class="axis-line" />
+                        <polygon points="945,50 965,60 945,70" class="arrow-head" />
+                        
+                        <!-- 刻度與點 (0 到 10) -->
+                        <line x1="100" y1="50" x2="100" y2="70" stroke="#CBD5E1" stroke-width="2" />
+                        <text x="100" y="95" text-anchor="middle" font-size="16">0</text>
+                        <line x1="180" y1="53" x2="180" y2="67" stroke="#CBD5E1" stroke-width="2" />
+                        <text x="180" y="95" text-anchor="middle" font-size="14" fill="#888">1</text>
+                        <line x1="260" y1="50" x2="260" y2="70" stroke="#CBD5E1" stroke-width="2" />
+                        <text x="260" y="95" text-anchor="middle" font-size="16" font-weight="bold">2 (A)</text>
+                        <line x1="340" y1="53" x2="340" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="340" y="95" text-anchor="middle" font-size="14" fill="#888">3</text>
+                        <line x1="420" y1="53" x2="420" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="420" y="95" text-anchor="middle" font-size="14" fill="#888">4</text>
+                        <line x1="500" y1="53" x2="500" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="500" y="95" text-anchor="middle" font-size="14" fill="#888">5</text>
+                        <line x1="580" y1="53" x2="580" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="580" y="95" text-anchor="middle" font-size="14" fill="#888">6</text>
+                        <line x1="660" y1="53" x2="660" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="660" y="95" text-anchor="middle" font-size="14" fill="#888">7</text>
+                        <line x1="740" y1="50" x2="740" y2="70" stroke="#CBD5E1" stroke-width="2" />
+                        <text x="740" y="95" text-anchor="middle" font-size="16" font-weight="bold">8 (B)</text>
+                        <line x1="820" y1="53" x2="820" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="820" y="95" text-anchor="middle" font-size="14" fill="#888">9</text>
+                        <line x1="900" y1="50" x2="900" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="900" y="95" text-anchor="middle" font-size="16">10</text>
+                        
+                        <path d="M 260 50 Q 500 10 740 50" fill="none" stroke="#FF8B8B" stroke-width="3" stroke-dasharray="6,6" />
+                        <text x="500" y="25" text-anchor="middle" font-size="18" fill="#FF8B8B" font-weight="bold">距離 = 6</text>
+                        
+                        <circle cx="260" cy="60" r="10" fill="#FAD0C9" stroke="white" stroke-width="2" />
+                        <circle cx="740" cy="60" r="10" fill="#A8D8EA" stroke="white" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- 情況 2 -->
+                <div class="p-6 bg-[#F5F9FC] rounded-2xl border border-[#A8D8EA]">
+                    <h4 class="font-bold text-24 text-[#7296B1] mb-4">🌟 情況二：負數與負數（都在左邊）</h4>
+                    <p class="mb-4 text-22">如果兩點都在左邊呢？例如 A(-8) 到 B(-2)。雖然都是負號，但別擔心，同樣用右邊的大數減去左邊的小數。我們來看著刻度，一格一格數過去，也同樣是 6 格喔！</p>
+                    <p class="font-bold bg-white p-3 rounded-lg border border-dashed border-[#A8D8EA] text-center text-22 text-[#7296B1]">
+                        計算過程：(-2) - (-8) = -2 + 8 = 6 個單位長度
+                    </p>
+                    <svg viewBox="0 0 1000 130" class="w-full h-28 mt-4">
+                        <line x1="50" y1="60" x2="950" y2="60" class="axis-line" />
+                        <polygon points="945,50 965,60 945,70" class="arrow-head" />
+                        
+                        <!-- 刻度與數字 (-10 到 0) -->
+                        <line x1="100" y1="50" x2="100" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="100" y="95" text-anchor="middle" font-size="16">-10</text>
+                        <line x1="180" y1="53" x2="180" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="180" y="95" text-anchor="middle" font-size="14" fill="#888">-9</text>
+                        <line x1="260" y1="50" x2="260" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="260" y="95" text-anchor="middle" font-size="16" font-weight="bold">-8 (A)</text>
+                        <line x1="340" y1="53" x2="340" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="340" y="95" text-anchor="middle" font-size="14" fill="#888">-7</text>
+                        <line x1="420" y1="53" x2="420" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="420" y="95" text-anchor="middle" font-size="14" fill="#888">-6</text>
+                        <line x1="500" y1="53" x2="500" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="500" y="95" text-anchor="middle" font-size="14" fill="#888">-5</text>
+                        <line x1="580" y1="53" x2="580" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="580" y="95" text-anchor="middle" font-size="14" fill="#888">-4</text>
+                        <line x1="660" y1="53" x2="660" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="660" y="95" text-anchor="middle" font-size="14" fill="#888">-3</text>
+                        <line x1="740" y1="50" x2="740" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="740" y="95" text-anchor="middle" font-size="16" font-weight="bold">-2 (B)</text>
+                        <line x1="820" y1="53" x2="820" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="820" y="95" text-anchor="middle" font-size="14" fill="#888">-1</text>
+                        <line x1="900" y1="50" x2="900" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="900" y="95" text-anchor="middle" font-size="16">0</text>
+                        
+                        <path d="M 260 50 Q 500 10 740 50" fill="none" stroke="#7296B1" stroke-width="3" stroke-dasharray="6,6" />
+                        <text x="500" y="25" text-anchor="middle" font-size="18" fill="#7296B1" font-weight="bold">距離 = 6</text>
+                        
+                        <circle cx="260" cy="60" r="10" fill="#FAD0C9" stroke="white" stroke-width="2" />
+                        <circle cx="740" cy="60" r="10" fill="#A8D8EA" stroke="white" stroke-width="2" />
+                    </svg>
+                </div>
+
+                <!-- 情況 3 -->
+                <div class="p-6 bg-[#F6FFF8] rounded-2xl border border-[#BDE8CA]">
+                    <h4 class="font-bold text-24 text-[#6AB085] mb-4">🌟 情況三：正數與負數（一左一右）</h4>
+                    <p class="mb-4 text-22">如果跨越了零呢？例如 A(-3) 到 B(5)。從 -3 走到 0 走了 3 個單位，再走到 5 走了 5 個單位，合起來數格子就是 8 格。我們可以看到這正是把兩個數相減算出的結果喔！</p>
+                    <p class="font-bold bg-white p-3 rounded-lg border border-dashed border-[#BDE8CA] text-center text-22 text-[#6AB085]">
+                        計算過程：5 - (-3) = 5 + 3 = 8 個單位長度
+                    </p>
+                    <svg viewBox="0 0 1000 130" class="w-full h-28 mt-4">
+                        <line x1="50" y1="60" x2="950" y2="60" class="axis-line" />
+                        <polygon points="945,50 965,60 945,70" class="arrow-head" />
+                        
+                        <!-- 刻度與數字 (-5 到 5) -->
+                        <line x1="100" y1="50" x2="100" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="100" y="95" text-anchor="middle" font-size="16">-5</text>
+                        <line x1="180" y1="53" x2="180" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="180" y="95" text-anchor="middle" font-size="14" fill="#888">-4</text>
+                        <line x1="260" y1="50" x2="260" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="260" y="95" text-anchor="middle" font-size="16" font-weight="bold">-3 (A)</text>
+                        <line x1="340" y1="53" x2="340" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="340" y="95" text-anchor="middle" font-size="14" fill="#888">-2</text>
+                        <line x1="420" y1="53" x2="420" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="420" y="95" text-anchor="middle" font-size="14" fill="#888">-1</text>
+                        <line x1="500" y1="50" x2="500" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="500" y="95" text-anchor="middle" font-size="16" font-weight="bold" fill="#000">0</text>
+                        <line x1="580" y1="53" x2="580" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="580" y="95" text-anchor="middle" font-size="14" fill="#888">1</text>
+                        <line x1="660" y1="53" x2="660" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="660" y="95" text-anchor="middle" font-size="14" fill="#888">2</text>
+                        <line x1="740" y1="53" x2="740" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="740" y="95" text-anchor="middle" font-size="14" fill="#888">3</text>
+                        <line x1="820" y1="53" x2="820" y2="67" stroke="#CBD5E1" stroke-width="2" /><text x="820" y="95" text-anchor="middle" font-size="14" fill="#888">4</text>
+                        <line x1="900" y1="50" x2="900" y2="70" stroke="#CBD5E1" stroke-width="2" /><text x="900" y="95" text-anchor="middle" font-size="16" font-weight="bold">5 (B)</text>
+                        
+                        <path d="M 260 50 Q 580 10 900 50" fill="none" stroke="#6AB085" stroke-width="3" stroke-dasharray="6,6" />
+                        <text x="580" y="25" text-anchor="middle" font-size="18" fill="#6AB085" font-weight="bold">距離 = 8</text>
+                        
+                        <circle cx="260" cy="60" r="10" fill="#FAD0C9" stroke="white" stroke-width="2" />
+                        <circle cx="900" cy="60" r="10" fill="#A8D8EA" stroke="white" stroke-width="2" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="mt-12 p-8 bg-[#FFF9F5] rounded-3xl border-2 border-dashed border-[#FAD0C9]">
+                <h4 class="font-bold text-24 text-[#E88A8A] mb-2">💡 翠翠的魔法筆記：距離的結論</h4>
+                <p class="text-22">
+                    我們發現：不論這兩點是正數還是負數，<strong>長度永遠都不可能是負的</strong>。
+                    所以，我們在計算數線兩點距離時，一律透過<strong>「右邊的數（大數）減去左邊的數（小數）」</strong>，或是取<strong>「兩數相減後的絕對值」</strong>來表示。
+                </p>
+            </div>
+        </section>
+
+        <section class="magic-card">
+            <h3 class="text-28 font-bold text-[#FF8B8B] mb-4">🔮 距離魔法互動區</h3>
+            <p class="mb-6">拉動下方滑桿，任意調整 A、B 的位置，數線長度與大數減小數的算式將會即時同步展現！每格均為固定單位，你可以動手數格子對照答案唷！</p>
+            
+            <div class="p-6 bg-white rounded-2xl border border-gray-100">
+                <svg id="svgDistInteractive" viewBox="0 0 1000 130" class="w-full h-32"></svg>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                    <div class="flex flex-col gap-2">
+                        <label class="font-bold text-[#FF8B8B]">A 點位置：<span id="labelA" class="font-bold text-24">-8</span></label>
+                        <input type="range" id="sliderA" min="-10" max="10" value="-8">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="font-bold text-[#7296B1]">B 點位置：<span id="labelB" class="font-bold text-24">5</span></label>
+                        <input type="range" id="sliderB" min="-10" max="10" value="5">
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-[#FFFDF5] rounded-xl border-2 border-dashed border-[#FAD0C9] text-center">
+                    <p id="distCalcLive" class="font-bold text-22 text-[#FF8B8B]">大數減小數：5 - (-8) = 13 個單位長度</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="magic-card bg-[#FBF9FF] border-[#D6D1F5]">
+            <h3 class="text-28 font-bold text-[#6C5CE7] mb-4"><i class="fa-solid fa-gamepad"></i> 距離隨堂熱身 (5題)</h3>
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <span class="bg-[#E2DFFD] text-[#6C5CE7] font-bold px-4 py-2 rounded-full">第 <span id="distWarmupIdx">1</span> / 5 題</span>
+                <span id="distWarmupProgress" class="font-bold text-[#6C5CE7]">目前答對：0 題</span>
+            </div>
+            
+            <p class="mb-2 text-22 text-[#E67E22] font-bold"><i class="fa-solid fa-circle-info"></i> 註：找到正確答案才能點擊下一題喔！✨</p>
+            
+            <div id="distWarmupCont" class="space-y-6">
+                <!-- 題目內容由 JS 動態生成 -->
+            </div>
+        </section>
+
+
+        <section class="magic-card">
+            <h2 class="text-28 font-bold text-[#88D8B0] mb-6"><i class="fa-solid fa-arrows-left-right-to-line"></i> 第二站：線段的中點</h2>
+            <p class="mb-6">如果我們想要找出線段**正中間**的那一點，這點就叫做「中點」。中點到底在哪裡呢？我們不用死背公式，可以用「散步法」直覺推理：</p>
+
+            <div class="p-6 bg-[#F6FFF8] rounded-2xl border border-[#BDE8CA] space-y-4">
+                <h4 class="font-bold text-24 text-[#6AB085]">🌈 舉例引導：尋找 A(-3) 和 B(5) 的中點</h4>
+                <p class="text-22">
+                    我們想在 A 點 and B 點之間放一個對稱的平衡點 M，我們可以這樣做：
+                </p>
+                <ol class="list-decimal pl-8 space-y-3 text-22">
+                    <li>
+                        <strong>第一步：計算兩點的總距離（長度）</strong><br>
+                        大數減小數：5 - (-3) = 8 個單位長。你可以在下面的精美數線上數數看，真的有 8 格喔！
+                    </li>
+                    <li>
+                        <strong>第二步：把距離平分（一分為二）</strong><br>
+                        因為是正中間的中點，兩邊的長度要一模一樣：8 ÷ 2 = 4 個單位長。
+                    </li>
+                    <li>
+                        <strong>第三步：從左邊起點（A點）向右走過平分的長度</strong><br>
+                        我們從 A(-3) 出發，向右邊（正向）走 4 個單位：-3 + 4 = 1。<br>
+                        這時我們抵達的位置 1，就是兩點正中間的**中點 M** 囉！
+                    </li>
+                </ol>
+            </div>
+
+            <!-- 中點靜態示意圖 (移除單位長與正向標示) -->
+            <div class="mt-8 p-6 bg-white border border-[#BDE8CA] rounded-2xl">
+                <svg viewBox="0 0 1000 130" class="w-full h-32">
+                    <line x1="50" y1="80" x2="950" y2="80" class="axis-line" stroke="#88D8B0" />
+                    <polygon points="945,70 965,80 945,90" class="arrow-head" fill="#88D8B0" />
+                    
+                    <!-- 刻度 (-5 到 5) -->
+                    <line x1="100" y1="70" x2="100" y2="90" stroke="#CBD5E1" stroke-width="2" /><text x="100" y="115" text-anchor="middle" font-size="15">-5</text>
+                    <line x1="180" y1="73" x2="180" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="180" y="115" text-anchor="middle" font-size="13" fill="#888">-4</text>
+                    <line x1="260" y1="70" x2="260" y2="90" stroke="#CBD5E1" stroke-width="2" /><text x="260" y="115" text-anchor="middle" font-size="15" font-weight="bold">-3 (A)</text>
+                    <line x1="340" y1="73" x2="340" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="340" y="115" text-anchor="middle" font-size="13" fill="#888">-2</text>
+                    <line x1="420" y1="73" x2="420" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="420" y="115" text-anchor="middle" font-size="13" fill="#888">-1</text>
+                    <line x1="500" y1="70" x2="500" y2="90" stroke="#CBD5E1" stroke-width="2" /><text x="500" y="115" text-anchor="middle" font-size="15">0</text>
+                    <line x1="580" y1="70" x2="580" y2="90" stroke="#CBD5E1" stroke-width="2" /><text x="580" y="115" text-anchor="middle" font-size="15" font-weight="bold">1 (M)</text>
+                    <line x1="660" y1="73" x2="660" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="660" y="115" text-anchor="middle" font-size="13" fill="#888">2</text>
+                    <line x1="740" y1="73" x2="740" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="740" y="115" text-anchor="middle" font-size="13" fill="#888">3</text>
+                    <line x1="820" y1="73" x2="820" y2="87" stroke="#CBD5E1" stroke-width="2" /><text x="820" y="115" text-anchor="middle" font-size="13" fill="#888">4</text>
+                    <line x1="900" y1="70" x2="900" y2="90" stroke="#CBD5E1" stroke-width="2" /><text x="900" y="115" text-anchor="middle" font-size="15" font-weight="bold">5 (B)</text>
+
+                    <!-- 標註長度 -->
+                    <path d="M 260 70 Q 420 30 580 70" fill="none" stroke="#FF8B8B" stroke-width="2" />
+                    <text x="420" y="45" text-anchor="middle" font-size="16" fill="#FF8B8B">長度 = 4</text>
+
+                    <path d="M 580 70 Q 740 30 900 70" fill="none" stroke="#6AB085" stroke-width="2" />
+                    <text x="740" y="45" text-anchor="middle" font-size="16" fill="#6AB085">長度 = 4</text>
+
+                    <circle cx="260" cy="80" r="10" fill="#FAD0C9" stroke="white" stroke-width="2" />
+                    <circle cx="900" cy="80" r="10" fill="#A8D8EA" stroke="white" stroke-width="2" />
+                    <circle cx="580" cy="80" r="10" fill="#88D8B0" stroke="white" stroke-width="2" />
+                </svg>
+            </div>
+        </section>
+
+        <section class="magic-card">
+            <h3 class="text-28 font-bold text-[#88D8B0] mb-4">🔮 中點魔法互動區</h3>
+            <p class="mb-6">利用這組**專用滑桿**調整點位置，觀察綠色中點 M 是如何精準保持對稱平衡的！你可以清楚數數看，M 到 A 的格子數是不是永遠等於 M 到 B 的格子數！</p>
+            
+            <div class="p-6 bg-white rounded-2xl border border-gray-100">
+                <svg id="svgMidInteractive" viewBox="0 0 1000 130" class="w-full h-32"></svg>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                    <div class="flex flex-col gap-2">
+                        <label class="font-bold text-[#88D8B0]">中點 A 點位置：<span id="labelMidA" class="font-bold text-24">-7</span></label>
+                        <input type="range" id="sliderMidA" min="-10" max="10" value="-7">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="font-bold text-[#7296B1]">中點 B 點位置：<span id="labelMidB" class="font-bold text-24">3</span></label>
+                        <input type="range" id="sliderMidB" min="-10" max="10" value="3">
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-[#F0FFF4] rounded-xl border-2 border-dashed border-[#BDE8CA] text-center">
+                    <p id="midCalcLive" class="font-bold text-22 text-[#6AB085]">先算距離：10 ➔ 平分後為 5 ➔ 中點就是 -7 + 5 = -2</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="magic-card bg-[#F1FFF5] border-[#BDE8CA]">
+            <h3 class="text-28 font-bold text-[#88D8B0] mb-4"><i class="fa-solid fa-circle-question"></i> 中點隨堂熱身 (5題)</h3>
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <span class="bg-[#D1FAE5] text-[#065F46] font-bold px-4 py-2 rounded-full">第 <span id="midWarmupIdx">1</span> / 5 題</span>
+                <span id="midWarmupProgress" class="font-bold text-[#065F46]">目前答對：0 題</span>
+            </div>
+            
+            <p class="mb-2 text-22 text-[#E67E22] font-bold"><i class="fa-solid fa-circle-info"></i> 註：找到正確答案才能點擊下一題喔！✨</p>
+
+            <div class="p-4 bg-white rounded-2xl border mb-6">
+                <!-- 動態生成的題目專用數線，無單位長，無小刻度標註 -->
+                <svg id="svgMidWarmup" viewBox="0 0 1000 130" class="w-full h-32"></svg>
+            </div>
+
+            <div id="midWarmupCont" class="space-y-6">
+                <!-- 由 JS 動態生成雙小題 -->
+            </div>
+        </section>
+
+
+        <section class="magic-card bg-[#FAF9FF] border-[#6C5CE7] overflow-hidden" id="quizSection">
+            <h2 class="text-28 font-bold text-[#6C5CE7] mb-4"><i class="fa-solid fa-wand-sparkles"></i> 終點站：魔法試煉（進階挑戰題）</h2>
+            <p class="mb-4">歡迎來到終極魔法試煉！此處題目皆根據國中生最常遇到的幾何迷思與符號錯誤運算邏輯設計純數字選項，每次重新挑戰皆會生成不重複的新題組，幫你徹底導正觀念！</p>
+            
+            <!-- 開始挑戰畫面 -->
+            <div id="challengeStartView" class="text-center py-8">
+                <button onclick="startChallenge()" class="bg-[#6C5CE7] text-white px-12 py-5 rounded-full font-bold hover:scale-105 transition-all shadow-md">
+                    ✨ 開始綜合挑戰
+                </button>
+            </div>
+
+            <!-- 緊湊版挑戰答題畫面（同一畫面，免滑動） -->
+            <div id="challengeGameView" class="hidden space-y-4">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <span class="bg-[#E2DFFD] text-[#6C5CE7] font-bold px-4 py-2 rounded-full">第 <span id="qIdx">1</span> / 10 題</span>
+                    <span class="text-gray-400">累積得分：<span id="liveScore" class="font-bold text-[#6C5CE7]">0</span></span>
+                </div>
+                
+                <!-- 題目 -->
+                <div id="qText" class="text-22 font-bold text-[#3D3D3D]"></div>
+                
+                <!-- 選項：緊湊型網格，方便平板操作 -->
+                <div id="qOptions" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- 選項按鈕由 JS 動態嵌入 -->
+                </div>
+
+                <!-- 鎖定答案後的即時稱讚或引導回饋 -->
+                <div id="liveFeedbackArea" class="hidden p-4 rounded-xl transition-all duration-300">
+                    <!-- 顯示答對與答錯的回饋與詳解 -->
+                </div>
+
+                <!-- 按鈕靠左 -->
+                <div class="text-left pt-2">
+                    <button id="nextBtn" onclick="nextQuestion()" class="hidden bg-[#88D8B0] text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-all">
+                        下一題 ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- 挑戰結果與錯題總檢討 -->
+            <div id="challengeResultView" class="hidden text-center py-6 space-y-4">
+                <h3 class="text-34 font-bold text-[#6C5CE7]">🔮 試煉圓滿結束</h3>
+                <p id="finalScore" class="text-32 font-bold text-red-400">總得分：0 / 100</p>
+                
+                <div id="learningAdvice" class="text-22 text-left bg-white p-5 rounded-2xl border-2 border-dashed border-[#BDE8CA]">
+                    <!-- 根據分數給予精靈學習建議 -->
+                </div>
+
+                <div id="errorAnalysis" class="text-left bg-white p-5 rounded-2xl border max-h-80 overflow-y-auto space-y-4">
+                    <!-- 錯題明細與對應的精緻詳解 -->
+                </div>
+
+                <button onclick="startChallenge()" class="bg-[#88D8B0] text-white px-12 py-5 rounded-full font-bold hover:scale-105 transition-all shadow-md">
+                    再次挑戰
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部資訊 -->
+    <footer class="text-center py-12 border-t border-[#FAD0C9] mt-24">
+        <p class="text-gray-400">翠翎老師製作 🌸 陪伴你快樂學數學</p>
+    </footer>
+
+    <!-- 反饋浮動小視窗 -->
+    <div id="feedbackBubble" class="feedback-bubble"></div>
+
+    <script>
+        function formatOpNum(n) {
+            return n < 0 ? `(${n})` : n;
+        }
+
+        function formatCoord(n) {
+            return n;
+        }
+
+        const encouragements = [
+            "🌟 太棒了！你的魔法運作得非常完美！",
+            "✨ 簡直就是數學界的明日之星，太聰明了！",
+            "🌈 你的思維像天上的彩虹一樣清晰！",
+            "🧚‍♀️ 翠翠精靈為你撒下亮晶晶的智慧粉末！",
+            "🔮 完美的計算！你已經掌握數線的奧秘了！",
+            "💎 閃閃發光！你的大腦比寶石還要珍貴！",
+            "🌟 毫無破綻的解答！連精靈都被你震撼了！",
+            "🌸 你的智慧就像春天的花朵一樣美麗綻放！",
+            "🏆 答對了！恭喜你往數學大師邁進了一大步！",
+            "💖 我為你的專注和聰明感到萬分驕傲！",
+            "🚀 速度與準確度都是一流！太驚人了！",
+            "🧚‍♀️ 精靈城堡的魔法鐘聲為你敲響！",
+            "🌟 答得真好！你完美的幾何直覺無懈可擊！",
+            "🌈 這題很容易錯，你卻輕鬆破解了！",
+            "🎯 精準命中！你的數線感真是太敏銳了！",
+            "🔮 哇！你是不是有數學讀心術？每次都對！",
+            "🥇 完全正確！請收下精靈頒發的金牌徽章！",
+            "🌸 一點就通！你真的是太有潛力了！",
+            "💎 太精彩了！數線長度對你來說真簡單！",
+            "✨ 精靈魔法陣亮了！代表你的答案完全正確！",
+            "🌟 哇喔！這答案算得既快又準！太強了！",
+            "🌈 數線精靈在為你的聰明才智跳舞呢！",
+            "🧚‍♀️ 沒錯就是這樣！你抓到數線的精髓了！",
+            "🔮 太棒了！看來你完全懂這個幾何奧秘！",
+            "🌸 灑花！你的觀念簡真跟水晶一樣純淨正確！",
+            "💎 答對了！你對位置與長度的敏銳度極佳！",
+            "✨ 非常完美！數線上的位置完全難不倒你！",
+            "🌟 就是這個節奏！繼續保持你的完美紀錄！",
+            "🌈 答案完全吻合！你的運算思維太優秀了！",
+            "🧚‍♀️ 翠翠小精靈高興得在空中飛了三圈！"
+        ];
+
+        const reminders = [
+            "沒關係，再試一次！試著用大數減去小數看。",
+            "注意看，絕對值會把所有的負號都變不見喔！",
+            "別擔心，我們慢下來，大數減去小數就對了！",
+            "是不是符號搞錯了呢？減去負數要記得變加數喔！",
+            "中點要先算總距離，再平分它，然後往前走喔！",
+            "沒關係，翠翠小精靈會陪著你重新再算一次。",
+            "深呼吸，重新看看題目裡兩個點的左右位置關係。",
+            "距離代表長度，是不可能出現負數的，所以絕對是正值喔！",
+            "差一點點就對了！要不要再用紙筆畫個數線？",
+            "這題有一點小陷阱，別被負號給迷惑了眼睛！",
+            "沒關係，失敗是魔法成功的必經過程！",
+            "再看一遍中點的概念：距離平分後再從起點出發喔！",
+            "要用大數減去小數，或者是兩數相減取絕對值。",
+            "試著用圖形想一下，一個在左一個在右，總共相隔多遠？",
+            "調整一下想法，你可以隨時滑動上方的互動數線看看！",
+            "沒關係，這題有點挑戰性，再算一次試試！",
+            "要不要重新確認一下加減運算？可能是不小心看錯號碼喔！",
+            "精靈魔法在保護你，錯了也沒關係，重新觀察一下！",
+            "中點可不是單純的相減，是要找「正中間的位置」喔！",
+            "動手拉拉看滑桿，感覺一下方向喔。",
+            "加油！翠翠相信你下一題一定可以答對！",
+            "沒事沒事，很多剛上國中的人都會在這裡不小心算錯。",
+            "提示一下，可以試著在心裡畫一條數線看看。",
+            "距離跟坐標不一樣，距離代表「不帶正負號的長度」喔！",
+            "中點就像把線段對摺，兩側到端點的距離會一模一樣。",
+            "看來魔法能量還在充電中，我們再算一次試試！",
+            "不要氣餒！答錯了反而能讓大腦對迷思理解得更深刻！",
+            "算一算這兩點跨過了原點 0 嗎？跨過的話距離會更長喔。",
+            "仔細看看題目問的是求「距離」還是求「中點」，解法不一樣喔！",
+            "沒關係，慢慢來最快，仔細看清楚題目再重新思考唷！"
+        ];
+
+        function drawLineSvg(svgId, a, b, showMid = false, hideTicks = false) {
+            const svg = document.getElementById(svgId);
+            const width = 1000;
+            const center = 70;
+            const scale = 40; 
+            const offset = width / 2;
+
+            let html = `
+                <line x1="50" y1="${center}" x2="950" y2="${center}" class="axis-line" stroke="#CBD5E1" stroke-width="4" stroke-linecap="round" />
+                <polygon points="945,${center-10} 965,${center} 945,${center+10}" class="arrow-head" fill="#CBD5E1" />
+            `;
+
+            if (!hideTicks) {
+                for(let i = -10; i <= 10; i++) {
+                    const x = offset + i * scale;
+                    html += `
+                        <line x1="${x}" y1="${center-8}" x2="${x}" y2="${center+8}" stroke="#CBD5E1" stroke-width="2" />
+                        <text x="${x}" y="${center+32}" text-anchor="middle" font-size="14" fill="#888">${i}</text>
+                    `;
+                }
+            }
+
+            const ax = offset + a * scale;
+            html += `
+                <circle cx="${ax}" cy="${center}" r="12" fill="#FAD0C9" stroke="white" stroke-width="3" />
+                <text x="${ax}" y="${center-22}" text-anchor="middle" class="point-label" fill="#FF8B8B" font-weight="bold">A(${formatCoord(a)})</text>
+            `;
+
+            const bx = offset + b * scale;
+            html += `
+                <circle cx="${bx}" cy="${center}" r="12" fill="#A8D8EA" stroke="white" stroke-width="3" />
+                <text x="${bx}" y="${center-22}" text-anchor="middle" class="point-label" fill="#5D99B5" font-weight="bold">B(${formatCoord(b)})</text>
+            `;
+
+            if(showMid) {
+                const mid = (a + b) / 2;
+                const mx = offset + mid * scale;
+                const labelText = hideTicks ? "M" : `M(${formatCoord(mid)})`;
+                html += `
+                    <line x1="${mx}" y1="${center}" x2="${mx}" y2="${center-40}" stroke="#88D8B0" stroke-width="2" stroke-dasharray="4,4" />
+                    <circle cx="${mx}" cy="${center}" r="10" fill="#88D8B0" stroke="white" stroke-width="3" />
+                    <text x="${mx}" y="${center-48}" text-anchor="middle" class="point-label" fill="#6AB085" font-weight="bold">${labelText}</text>
+                `;
+            } else {
+                const startX = Math.min(ax, bx);
+                const lengthX = Math.abs(ax - bx);
+                html += `
+                    <rect x="${startX}" y="${center-6}" width="${lengthX}" height="12" fill="#FAD0C9" fill-opacity="0.3" rx="6" />
+                `;
+            }
+
+            svg.innerHTML = html;
+        }
+
+        const sliderA = document.getElementById('sliderA');
+        const sliderB = document.getElementById('sliderB');
+        const labelA = document.getElementById('labelA');
+        const labelB = document.getElementById('labelB');
+        const distCalcLive = document.getElementById('distCalcLive');
+
+        function updateLiveViews() {
+            const a = parseInt(sliderA.value);
+            const b = parseInt(sliderB.value);
+            labelA.innerText = formatCoord(a);
+            labelB.innerText = formatCoord(b);
+
+            drawLineSvg('svgDistInteractive', a, b, false, false);
+            const maxVal = Math.max(a, b);
+            const minVal = Math.min(a, b);
+            const dist = maxVal - minVal;
+            distCalcLive.innerText = `大數減小數：${formatOpNum(maxVal)} - ${formatOpNum(minVal)} = ${dist} 個單位長度`;
+        }
+
+        sliderA.oninput = sliderB.oninput = updateLiveViews;
+        updateLiveViews();
+
+        const sliderMidA = document.getElementById('sliderMidA');
+        const sliderMidB = document.getElementById('sliderMidB');
+        const labelMidA = document.getElementById('labelMidA');
+        const labelMidB = document.getElementById('labelMidB');
+        const midCalcLive = document.getElementById('midCalcLive');
+
+        function updateMidLiveViews() {
+            const a = parseInt(sliderMidA.value);
+            const b = parseInt(sliderMidB.value);
+            labelMidA.innerText = formatCoord(a);
+            labelMidB.innerText = formatCoord(b);
+
+            drawLineSvg('svgMidInteractive', a, b, true, false);
+            const maxVal = Math.max(a, b);
+            const minVal = Math.min(a, b);
+            const dist = maxVal - minVal;
+            const mid = (a + b) / 2;
+            midCalcLive.innerText = `先算距離：${dist} ➔ 平分後為 ${dist/2} ➔ 中點就是 ${formatOpNum(minVal)} + ${dist/2} = ${mid}`;
+        }
+
+        sliderMidA.oninput = sliderMidB.oninput = updateMidLiveViews;
+        updateMidLiveViews();
+
+
+        let distWarmQuestions = [];
+        let curDistWarmIdx = 0;
+        let distWarmScore = 0;
+
+        function build50DistQuestions() {
+            let pool = [];
+            let idx = 1;
+            for (let a = -7; a <= 3; a++) {
+                for (let b = a + 2; b <= 10; b += 2) {
+                    if (pool.length >= 50) break;
+                    let correct = b - a;
+                    let wrongA = b + a;
+                    let wrongB = Math.abs(a) + Math.abs(b);
+                    if (wrongA === correct) wrongA = correct + 3;
+                    if (wrongB === correct) wrongB = correct - 2;
+
+                    pool.push({
+                        id: idx++,
+                        a: a,
+                        b: b,
+                        q: `數線上點 A(${formatCoord(a)}) 到點 B(${formatCoord(b)}) 的距離是多少？`,
+                        correct: correct,
+                        wrongFeedback: {
+                            [wrongA]: `不對喔！你可能把兩點坐標直接相加了。求距離需要大數減去小數：${formatOpNum(b)} - ${formatOpNum(a)}！`,
+                            [wrongB]: `算錯囉！跨越 0 的兩端長度計算，最保險的方法還是大數減小數：${formatOpNum(b)} - ${formatOpNum(a)}。`
+                        }
+                    });
+                }
+                if (pool.length >= 50) break;
+            }
+            return pool;
+        }
+
+        const fullDistPool = build50DistQuestions();
+
+        function initDistWarmupGame() {
+            curDistWarmIdx = 0;
+            distWarmScore = 0;
+            distWarmQuestions = [...fullDistPool].sort(() => Math.random() - 0.5).slice(0, 5);
+            renderDistWarmup();
+        }
+
+        function renderDistWarmup() {
+            document.getElementById('distWarmupIdx').innerText = curDistWarmIdx + 1;
+            document.getElementById('distWarmupProgress').innerText = `目前答對：${distWarmScore} 題`;
+
+            const item = distWarmQuestions[curDistWarmIdx];
+            const container = document.getElementById('distWarmupCont');
+            container.innerHTML = "";
+
+            const tempSvgId = `svgTempDist_${curDistWarmIdx}`;
+            const qBox = document.createElement('div');
+            qBox.className = "space-y-4";
+            qBox.innerHTML = `
+                <p class="font-bold text-22 text-[#5D5D5D]">${item.q}</p>
+                <div class="bg-white rounded-xl border p-2">
+                    <svg id="${tempSvgId}" viewBox="0 0 1000 130" class="w-full h-32"></svg>
+                </div>
+                <div class="flex flex-wrap gap-4" id="distWarmOpts"></div>
+                <div id="distWarmFeedback" class="hidden p-4 rounded-xl font-bold"></div>
+                <div class="text-left">
+                    <button id="nextDistWarmBtn" class="hidden bg-[#88D8B0] text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-all" onclick="nextDistWarm()">進入下一題 ➔</button>
+                </div>
+            `;
+            container.appendChild(qBox);
+
+            drawLineSvg(tempSvgId, item.a, item.b, false, false);
+
+            const opts = new Set([item.correct]);
+            while(opts.size < 4) {
+                opts.add(item.correct + (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1));
+            }
+            const sortedOpts = Array.from(opts).sort(() => Math.random() - 0.5);
+
+            const optBox = document.getElementById('distWarmOpts');
+            sortedOpts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-gray-200 p-4 rounded-xl hover:border-[#6C5CE7] transition-all font-medium text-20";
+                btn.innerText = opt;
+                btn.onclick = () => checkDistWarm(opt, btn);
+                optBox.appendChild(btn);
+            });
+        }
+
+        function checkDistWarm(userAns, btn) {
+            const item = distWarmQuestions[curDistWarmIdx];
+            const feedback = document.getElementById('distWarmFeedback');
+            const optButtons = document.querySelectorAll('#distWarmOpts button');
+            
+            feedback.classList.remove('hidden');
+
+            if (userAns === item.correct) {
+                distWarmScore++;
+                document.getElementById('distWarmupProgress').innerText = `目前答對：${distWarmScore} 題`;
+                feedback.className = "p-4 rounded-xl font-bold bg-[#D1FAE5] text-[#065F46]";
+                feedback.innerHTML = `<i class="fa-solid fa-face-smile-wink"></i> 🌟 太棒了！回答完全正確！答案就是 ${item.correct} 個單位長度。`;
+                
+                btn.className = "bg-[#D1FAE5] border-2 border-[#10B981] p-4 rounded-xl font-bold text-[#065F46]";
+                optButtons.forEach(b => b.disabled = true);
+                
+                document.getElementById('nextDistWarmBtn').classList.remove('hidden');
+            } else {
+                feedback.className = "p-4 rounded-xl font-bold bg-[#FEE2E2] text-[#991B1B]";
+                const expl = item.wrongFeedback[userAns] || `沒關係，再算算看！距離一定是正數。用大數減去小數算算看：${formatOpNum(Math.max(item.a, item.b))} - ${formatOpNum(Math.min(item.a, item.b))} 吧！`;
+                feedback.innerHTML = `<i class="fa-solid fa-face-frown"></i> ${expl}`;
+                btn.className = "bg-[#FEE2E2] border-2 border-[#EF4444] p-4 rounded-xl font-bold text-[#991B1B]";
+            }
+        }
+
+        function nextDistWarm() {
+            curDistWarmIdx++;
+            if (curDistWarmIdx < distWarmQuestions.length) {
+                renderDistWarmup();
+            } else {
+                const container = document.getElementById('distWarmupCont');
+                container.innerHTML = `
+                    <div class="text-left py-8 space-y-4">
+                        <p class="text-28 font-bold text-[#88D8B0]">🎉 距離隨堂熱身全數過關！你已經是距離小達人囉！</p>
+                        <p class="text-22">接著，讓我們前進第二站：學習線段的「中點」如何尋找吧！✨</p>
+                        <button onclick="initDistWarmupGame()" class="bg-[#A8D8EA] text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-all">
+                            🔄 重新挑戰距離熱身
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+
+        let midWarmQuestions = [];
+        let curMidWarmIdx = 0;
+        let midWarmScore = 0;
+        let midStepActive = 1; 
+
+        function build50MidQuestions() {
+            let pool = [];
+            let idx = 1;
+            for (let a = -9; a <= 1; a++) {
+                for (let b = a + 4; b <= 10; b += 2) {
+                    if ((a + b) % 2 === 0) {
+                        if (pool.length >= 50) break;
+                        let dist = b - a;
+                        let mid = (a + b) / 2;
+
+                        pool.push({
+                            id: idx++,
+                            a: a,
+                            b: b,
+                            qDist: `第一步：先求出 A(${formatCoord(a)}) 到 B(${formatCoord(b)}) 之間的距離：`,
+                            qMid: `第二步：距離平分再移動，請問中點 M 的坐標是多少？`,
+                            correctDist: dist,
+                            correctMid: mid,
+                            hint: `從左邊點 ${formatCoord(Math.min(a, b))} 往右移動平分長度 ${dist / 2} 格。`
+                        });
+                    }
+                }
+                if (pool.length >= 50) break;
+            }
+            return pool;
+        }
+
+        const fullMidPool = build50MidQuestions();
+
+        function initMidWarmupGame() {
+            curMidWarmIdx = 0;
+            midWarmScore = 0;
+            midStepActive = 1;
+            midWarmQuestions = [...fullMidPool].sort(() => Math.random() - 0.5).slice(0, 5);
+            renderMidWarmup();
+        }
+
+        function renderMidWarmup() {
+            document.getElementById('midWarmupIdx').innerText = curMidWarmIdx + 1;
+            document.getElementById('midWarmupProgress').innerText = `目前答對：${midWarmScore} 題`;
+
+            const item = midWarmQuestions[curMidWarmIdx];
+            const container = document.getElementById('midWarmupCont');
+            container.innerHTML = "";
+
+            drawLineSvg('svgMidWarmup', item.a, item.b, midStepActive === 2, true);
+
+            const qBox = document.createElement('div');
+            qBox.className = "space-y-6";
+
+            if (midStepActive === 1) {
+                qBox.innerHTML = `
+                    <p class="font-bold text-22 text-[#5D5D5D]">${item.qDist}</p>
+                    <div class="flex flex-wrap gap-4" id="midWarmOptsDist"></div>
+                    <div id="midWarmFeedback" class="hidden p-4 rounded-xl font-bold"></div>
+                `;
+                container.appendChild(qBox);
+
+                const opts = new Set([item.correctDist]);
+                while(opts.size < 4) {
+                    opts.add(item.correctDist + (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1));
+                }
+                const sortedOpts = Array.from(opts).sort(() => Math.random() - 0.5);
+
+                const optBox = document.getElementById('midWarmOptsDist');
+                sortedOpts.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "bg-white border-2 border-gray-200 p-4 rounded-xl hover:border-[#88D8B0] transition-all text-20";
+                    btn.innerText = opt;
+                    btn.onclick = () => checkMidWarmDist(opt, btn);
+                    optBox.appendChild(btn);
+                });
+            } else {
+                qBox.innerHTML = `
+                    <p class="text-22 text-green-600 font-bold">✓ 第一步答對囉！總長度是 ${item.correctDist}。</p>
+                    <p class="font-bold text-22 text-[#5D5D5D]">${item.qMid}</p>
+                    <div class="flex flex-wrap gap-4" id="midWarmOptsMid"></div>
+                    <div id="midWarmFeedback" class="hidden p-4 rounded-xl font-bold"></div>
+                    <div class="text-left">
+                        <button id="nextMidWarmBtn" class="hidden bg-[#88D8B0] text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-all" onclick="nextMidWarm()">進入下一題 ➔</button>
+                    </div>
+                `;
+                container.appendChild(qBox);
+
+                const opts = new Set([item.correctMid]);
+                while(opts.size < 4) {
+                    opts.add(item.correctMid + (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1));
+                }
+                const sortedOpts = Array.from(opts).sort(() => Math.random() - 0.5);
+
+                const optBox = document.getElementById('midWarmOptsMid');
+                sortedOpts.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "bg-white border-2 border-gray-200 p-4 rounded-xl hover:border-[#88D8B0] transition-all text-20";
+                    btn.innerText = opt;
+                    btn.onclick = () => checkMidWarmMid(opt, btn);
+                    optBox.appendChild(btn);
+                });
+            }
+        }
+
+        function checkMidWarmDist(userAns, btn) {
+            const item = midWarmQuestions[curMidWarmIdx];
+            const feedback = document.getElementById('midWarmFeedback');
+            const optButtons = document.querySelectorAll('#midWarmOptsDist button');
+
+            feedback.classList.remove('hidden');
+
+            if (userAns === item.correctDist) {
+                feedback.className = "p-4 rounded-xl font-bold bg-[#D1FAE5] text-[#065F46]";
+                feedback.innerHTML = "🌟 太厲害了！你算出兩點總距離為 " + item.correctDist + "。這代表中點將會把線段二等分。接著來挑戰推算中點吧！";
+                btn.className = "bg-[#D1FAE5] border-2 border-[#10B981] p-4 rounded-xl font-bold text-[#065F46]";
+                optButtons.forEach(b => b.disabled = true);
+
+                setTimeout(() => {
+                    midStepActive = 2; 
+                    renderMidWarmup();
+                }, 1500);
+            } else {
+                feedback.className = "p-4 rounded-xl font-bold bg-[#FEE2E2] text-[#991B1B]";
+                feedback.innerHTML = `🧚‍♀️ 算算看，右側數減去左側數：${formatOpNum(Math.max(item.a, item.b))} - ${formatOpNum(Math.min(item.a, item.b))} 是多少呢？`;
+                btn.className = "bg-[#FEE2E2] border-2 border-[#EF4444] p-4 rounded-xl font-bold text-[#991B1B]";
+            }
+        }
+
+        function checkMidWarmMid(userAns, btn) {
+            const item = midWarmQuestions[curMidWarmIdx];
+            const feedback = document.getElementById('midWarmFeedback');
+            const optButtons = document.querySelectorAll('#midWarmOptsMid button');
+
+            feedback.classList.remove('hidden');
+
+            if (userAns === item.correctMid) {
+                midWarmScore++;
+                document.getElementById('midWarmupProgress').innerText = `目前答對：${midWarmScore} 題`;
+                feedback.className = "p-4 rounded-xl font-bold bg-[#D1FAE5] text-[#065F46]";
+                feedback.innerHTML = "🌟 完全正確！中點坐標就是 " + formatCoord(item.correctMid) + "。點選下方按鈕前進！";
+                btn.className = "bg-[#D1FAE5] border-2 border-[#10B981] p-4 rounded-xl font-bold text-[#065F46]";
+                optButtons.forEach(b => b.disabled = true);
+
+                drawLineSvg('svgMidWarmup', item.a, item.b, true, true);
+                
+                document.getElementById('nextMidWarmBtn').classList.remove('hidden');
+            } else {
+                feedback.className = "p-4 rounded-xl font-bold bg-[#FEE2E2] text-[#991B1B]";
+                feedback.innerHTML = `🧚‍♀️ 不對喔！中點位置是從左端起點 ${formatCoord(Math.min(item.a, item.b))} 出發，向右移動「半距離長度」 ${item.correctDist / 2} 個單位。再算一遍：${formatOpNum(Math.min(item.a, item.b))} + ${item.correctDist / 2} 吧！`;
+                btn.className = "bg-[#FEE2E2] border-2 border-[#EF4444] p-4 rounded-xl font-bold text-[#991B1B]";
+            }
+        }
+
+        function nextMidWarm() {
+            curMidWarmIdx++;
+            midStepActive = 1; 
+            if (curMidWarmIdx < midWarmQuestions.length) {
+                renderMidWarmup();
+            } else {
+                const container = document.getElementById('midWarmupCont');
+                container.innerHTML = `
+                    <div class="text-left py-8 space-y-4">
+                        <p class="text-28 font-bold text-[#88D8B0]">🎉 中點隨堂熱身全部挑戰成功！你完美掌握了中點的幾何意義！</p>
+                        <p class="text-22">最後關卡已解鎖！快來終點站迎接我們的「魔法試煉」吧！🧚‍♀️</p>
+                        <button onclick="initMidWarmupGame()" class="bg-[#88D8B0] text-white px-8 py-3 rounded-full font-bold hover:scale-105 transition-all">
+                            🔄 重新挑戰中點熱身
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        initDistWarmupGame();
+        initMidWarmupGame();
+
+
+        let challengeQuestions = [];
+        let challengeIndex = 0;
+        let challengeScore = 0;
+        let challengeErrors = [];
+        let usedEncouragements = [];
+        let usedReminders = [];
+
+        // 保存之前幾輪挑戰過的所有題目唯一 ID 組合標誌，保證再次挑戰題目與之前絕不重複
+        let globalChallengeHistory = new Set();
+
+        function getUniqueRandomValue(min, max, avoidList) {
+            let val;
+            let count = 0;
+            do {
+                val = Math.floor(Math.random() * (max - min + 1)) + min;
+                count++;
+            } while (avoidList.includes(val) && count < 100);
+            return val;
+        }
+
+        function createChallengeQuestions() {
+            let questions = [];
+            let types = ['neg_dist', 'mid_sub', 'cross_zero', 'small_minus_big', 'mid_formula_error', 'neg_mid', 'dist_no_sign', 'neg_neg_cross', 'mid_dist_relation', 'zero_dist'];
+            
+            types.forEach((type) => {
+                let qText, correctAns, explanation = "", optionsSet = new Set();
+                let isUnique = false;
+                let attempts = 0;
+                let valA = 0, valB = 0;
+                
+                // 動態多維度坐標計算，確保歷史排除絕對防重複
+                while (!isUnique && attempts < 200) {
+                    attempts++;
+                    let seed = Math.floor(Math.random() * 80) + 10; // 10 to 89
+                    
+                    if (type === 'neg_dist') {
+                        valA = -seed;
+                        valB = -seed - (Math.floor(Math.random() * 15) + 3);
+                    } else if (type === 'mid_sub') {
+                        valA = -seed;
+                        let dist = (Math.floor(Math.random() * 8) + 3) * 2;
+                        valB = valA + dist;
+                    } else if (type === 'cross_zero') {
+                        valA = -seed;
+                        valB = Math.floor(Math.random() * 30) + 5;
+                    } else if (type === 'small_minus_big') {
+                        valA = seed;
+                        valB = seed - (Math.floor(Math.random() * 12) + 3);
+                    } else if (type === 'mid_formula_error') {
+                        valA = -seed;
+                        let diff = (Math.floor(Math.random() * 8) + 3) * 2;
+                        valB = valA - diff;
+                    } else if (type === 'neg_mid') {
+                        valA = -seed - 15;
+                        valB = -seed;
+                        if ((valA + valB) % 2 !== 0) valA--;
+                    } else if (type === 'dist_no_sign') {
+                        valA = -seed;
+                        valB = -seed + (Math.floor(Math.random() * 12) + 4);
+                    } else if (type === 'neg_neg_cross') {
+                        valA = -seed;
+                        valB = -seed + (Math.floor(Math.random() * 10) + 2);
+                    } else if (type === 'mid_dist_relation') {
+                        valA = -Math.floor(seed / 2);
+                        valB = Math.floor(seed / 2);
+                        if ((valA + valB) % 2 !== 0) valB++;
+                    } else { // zero_dist
+                        valA = 0;
+                        valB = -seed;
+                    }
+
+                    let questionIdHash = `${type}_${valA}_${valB}`;
+                    if (!globalChallengeHistory.has(questionIdHash)) {
+                        globalChallengeHistory.add(questionIdHash);
+                        isUnique = true;
+                    }
+                }
+
+                // 根據生成的獨特參數組裝題目
+                if (type === 'neg_dist') {
+                    qText = `已知數線上 A 點的坐標為 ${formatCoord(valA)}，B 點的坐標為 ${formatCoord(valB)}。請問 A 與 B 兩點之間的距離是多少？`;
+                    correctAns = Math.abs(valA - valB);
+                    optionsSet.add(correctAns);
+                    optionsSet.add(-correctAns); 
+                    optionsSet.add(valA + valB); 
+                    optionsSet.add(Math.abs(valA + valB));
+                    explanation = `💡 翠翠秘訣：A(${formatCoord(valA)}) 到 B(${formatCoord(valB)}) 的距離是 ${correctAns} 單位。長度永遠是正數，大數減小數：${formatOpNum(Math.max(valA, valB))} - ${formatOpNum(Math.min(valA, valB))} = ${correctAns}。`;
+                } 
+                else if (type === 'mid_sub') {
+                    let correctMid = (valA + valB) / 2;
+                    let wrongMid = (valB - valA) / 2;
+                    qText = `已知 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)})。小明認為這兩點正中間的中點坐標是 ${wrongMid}，請問他哪裡搞錯了？`;
+                    correctAns = `${wrongMid} 代表的是半長度，正確的中點坐標應該是 ${correctMid}。`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(`${wrongMid} 代表的是兩點的總距離，正確的中點坐標應該是 ${wrongMid * 2}。`);
+                    optionsSet.add(`小明的答案是完全正確的，中點坐標就是 ${wrongMid}。`);
+                    optionsSet.add(`中點坐標應該是 A 與 B 坐標直接相加，所以是 ${valA + valB}。`);
+                    explanation = `💡 翠翠秘訣：直接相減除以 2 算出來的是這段線段的「一半長度（${wrongMid} 個單位）」，而不是位置坐標！中點坐標必須是從起點 ${formatCoord(valA)} 向右走過一半長度：${formatOpNum(valA)} + ${wrongMid} = ${correctMid}。`;
+                } 
+                else if (type === 'cross_zero') {
+                    correctAns = valB - valA;
+                    qText = `求數線上 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)}) 兩點之間的距離。下列哪一個是正確的距離？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(valB + valA); 
+                    optionsSet.add(-(valB + valA)); 
+                    optionsSet.add(-correctAns); 
+                    explanation = `💡 翠翠秘訣：一正一負跨越原點 0 的時候，距離千萬不能直接把坐標加起來。最不容易出錯的算式就是「大數減小數」：${valB} - ${formatOpNum(valA)} = ${valB} + ${Math.abs(valA)} = ${correctAns}。`;
+                } 
+                else if (type === 'small_minus_big') {
+                    let wrongAnswer = valB - valA;
+                    correctAns = valA - valB;
+                    qText = `小華在計算 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)}) 兩點的距離時，不小心用小數減大數算出的數為 ${wrongAnswer}。請問正確的距離應該是多少？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(wrongAnswer); 
+                    optionsSet.add(valA + valB); 
+                    optionsSet.add(-(valA + valB));
+                    explanation = `💡 翠翠秘訣：雖然算成 ${formatOpNum(valB)} - ${formatOpNum(valA)} = ${wrongAnswer}，但是因為求的是距離，我們一律用大數減去小數，取正長度 ${correctAns} 喔！`;
+                } 
+                else if (type === 'mid_formula_error') {
+                    correctAns = (valA + valB) / 2;
+                    qText = `在數線上，點 A 坐標為 ${formatCoord(valA)}，點 B 坐標為 ${formatCoord(valB)}。請問這兩點正中間的中點坐標是多少？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(Math.abs(correctAns)); 
+                    optionsSet.add(valA - valB); 
+                    optionsSet.add(valA + valB); 
+                    explanation = `💡 翠翠秘訣：求中點坐標時，公式為「兩點坐標相加除以 2」。計算過程為：[${formatOpNum(valA)} + ${formatOpNum(valB)}] ÷ 2 = ${valA + valB} ÷ 2 = ${correctAns}。`;
+                }
+                else if (type === 'neg_mid') {
+                    correctAns = (valA + valB) / 2;
+                    let halfLen = Math.abs(valA - valB) / 2;
+                    qText = `已知 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)})。若要在 A、B 的正中央設定一對稱點 M，請問 M 的坐標值是多少？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(valA - halfLen); 
+                    optionsSet.add(valB + halfLen);  
+                    optionsSet.add(Math.abs(correctAns));   
+                    explanation = `💡 翠翠秘訣：A(${formatCoord(valA)}) 到 B(${formatCoord(valB)}) 的距離是 ${halfLen * 2} 單位，平分後為 ${halfLen}。從較小的起點 ${formatCoord(valA)} 往右（正向）移動 ${halfLen} 個單位，就是：${formatOpNum(valA)} + ${halfLen} = ${correctAns}。`;
+                }
+                else if (type === 'dist_no_sign') {
+                    let dist = valB - valA;
+                    let localBase = Math.floor(Math.random() * 20) + 10;
+                    correctAns = `點 C(${localBase}) 到點 D(${localBase + dist}) 的距離`;
+                    qText = `兩點 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)}) 之間的距離，與下列哪一組兩點之間的距離「完全相同」？`;
+                    optionsSet.add(correctAns);
+                    
+                    // 修正 Bug：原本加入 -dist 會導致距離恰好也是 dist，這裡改成 -dist - 5
+                    optionsSet.add(`點 C(0) 到點 D(${-dist - 5}) 的距離`); 
+                    optionsSet.add(`點 C(${-localBase}) 到點 D(${localBase}) 的距離`);
+                    optionsSet.add(`點 C(${-dist}) 到點 D(${localBase}) 的距離`);
+                    explanation = `💡 翠翠秘訣：A(${formatCoord(valA)}) 到 B(${formatCoord(valB)}) 的距離是 ${dist} 單位。點 C(${localBase}) 到點 D(${localBase + dist}) 的距離同樣是 ${dist} 單位。長度相同，距離就相同！`;
+                }
+                else if (type === 'neg_neg_cross') {
+                    correctAns = valB - valA;
+                    // 簡化題目，直接提問
+                    qText = `請問數線上 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)}) 兩點之間的距離是多少？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(valA + valB); 
+                    optionsSet.add(-(valA + valB));  
+                    optionsSet.add(-correctAns);  
+                    explanation = `💡 翠翠秘訣：求距離為大數減小數：${formatOpNum(valB)} - ${formatOpNum(valA)}。當兩個減號相碰時會負負得正，即為：${valB} + ${Math.abs(valA)} = ${correctAns} 單位長。`;
+                }
+                else if (type === 'mid_dist_relation') {
+                    let correctMid = (valA + valB) / 2;
+                    let totalDist = valB - valA;
+                    let halfDist = totalDist / 2;
+                    qText = `若 M(${formatCoord(correctMid)}) 是數線上 A(${formatCoord(valA)}) 與 B(${formatCoord(valB)}) 的中點。下列關於長度關係的敘述，哪一個是錯誤的？`;
+                    correctAns = "中點 M 到 A 的距離大於中點 M 到 B 的距離。";
+                    optionsSet.add(correctAns);
+                    optionsSet.add(`中點 M 到 A 的距離等於 ${halfDist} 個單位長。`);
+                    optionsSet.add(`中點 M 到 B 的距離等於 ${halfDist} 個單位長。`);
+                    optionsSet.add(`A 到 B 的總距離等於 ${totalDist} 個單位長。`);
+                    explanation = `💡 翠翠秘訣：中點在定義上就是這條線段的「正中央」，因此中點 M 到左端 A 的長度一定會「完全等於」中點 M 到右端 B 的長度！`;
+                }
+                else { // zero_dist
+                    correctAns = Math.abs(valB);
+                    qText = `數線上有原點 O(0) 與點 A(${formatCoord(valB)})。請問這兩點之間的長度（距離）是多少？`;
+                    optionsSet.add(correctAns);
+                    optionsSet.add(valB); 
+                    optionsSet.add(0);  
+                    optionsSet.add(valB - 3);
+                    explanation = `💡 翠翠秘訣：原點 O(0) 到 A(${formatCoord(valB)}) 的距離，就是大數減小數：0 - ${formatOpNum(valB)} = ${correctAns} 個單位長。`;
+                }
+
+                let optionsArr = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+
+                questions.push({
+                    q: qText,
+                    ans: correctAns,
+                    options: optionsArr,
+                    expl: explanation
+                });
+            });
+
+            return questions.sort(() => Math.random() - 0.5);
+        }
+
+        function startChallenge() {
+            challengeQuestions = createChallengeQuestions();
+            challengeIndex = 0;
+            challengeScore = 0;
+            challengeErrors = [];
+            
+            document.getElementById('challengeStartView').classList.add('hidden');
+            document.getElementById('challengeResultView').classList.add('hidden');
+            document.getElementById('challengeGameView').classList.remove('hidden');
+
+            updateChallengeQuestion();
+        }
+
+        function updateChallengeQuestion() {
+            const currentQ = challengeQuestions[challengeIndex];
+            document.getElementById('qIdx').innerText = challengeIndex + 1;
+            document.getElementById('liveScore').innerText = challengeScore;
+            document.getElementById('qText').innerText = currentQ.q;
+
+            const optContainer = document.getElementById('qOptions');
+            optContainer.innerHTML = "";
+
+            document.getElementById('liveFeedbackArea').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+
+            currentQ.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-[#E2DFFD] hover:border-[#6C5CE7] p-4 rounded-xl transition-all hover:bg-[#FAF9FF] text-left text-20 font-medium w-full";
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(opt, btn);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(userAns, selectedBtn) {
+            const currentQ = challengeQuestions[challengeIndex];
+            const isCorrect = userAns === currentQ.ans;
+            const feedbackArea = document.getElementById('liveFeedbackArea');
+            const nextBtn = document.getElementById('nextBtn');
+            const optButtons = document.querySelectorAll('#qOptions button');
+
+            optButtons.forEach(btn => btn.disabled = true);
+
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+
+            const congrats = getUniqueRandomValue(0, encouragements.length - 1, usedEncouragements);
+            const tryAgain = getUniqueRandomValue(0, reminders.length - 1, usedReminders);
+            usedEncouragements.push(congrats);
+            usedReminders.push(tryAgain);
+
+            if (isCorrect) {
+                challengeScore += 10;
+                document.getElementById('liveScore').innerText = challengeScore;
+                
+                selectedBtn.className = "bg-[#D1FAE5] border-2 border-[#10B981] p-4 rounded-xl text-left text-20 font-bold text-[#065F46] w-full shadow-md";
+                
+                feedbackArea.className = "p-4 rounded-xl bg-[#D1FAE5] text-[#065F46] border-2 border-[#10B981]";
+                feedbackArea.innerHTML = `
+                    <p class="font-bold text-22 mb-1"><i class="fa-solid fa-wand-magic-sparkles"></i> 魔法成功！</p>
+                    <p class="mb-2 text-20">${encouragements[congrats]}</p>
+                    <div class="bg-white p-3 rounded-lg border border-dashed border-[#10B981] text-18 text-[#5D5D5D]">
+                        ${currentQ.expl}
+                    </div>
+                `;
+            } else {
+                challengeErrors.push({
+                    q: currentQ.q,
+                    user: userAns,
+                    correct: currentQ.ans,
+                    expl: currentQ.expl
+                });
+                
+                selectedBtn.className = "bg-[#FEE2E2] border-2 border-[#EF4444] p-4 rounded-xl text-left text-20 font-bold text-[#991B1B] w-full shadow-md";
+                
+                feedbackArea.className = "p-4 rounded-xl bg-[#FEE2E2] text-[#991B1B] border-2 border-[#EF4444]";
+                feedbackArea.innerHTML = `
+                    <p class="font-bold text-22 mb-1"><i class="fa-solid fa-circle-exclamation"></i> 發現幾何迷思！</p>
+                    <p class="mb-2 text-20">${reminders[tryAgain]}</p>
+                    <div class="bg-white p-3 rounded-lg border border-dashed border-[#EF4444] text-18 text-[#5D5D5D]">
+                        ${currentQ.expl}
+                    </div>
+                `;
+            }
+        }
+
+        function nextQuestion() {
+            challengeIndex++;
+            if (challengeIndex < 10) {
+                updateChallengeQuestion();
+            } else {
+                finishChallenge();
+            }
+        }
+
+        function finishChallenge() {
+            document.getElementById('challengeGameView').classList.add('hidden');
+            document.getElementById('challengeResultView').classList.remove('hidden');
+            
+            document.getElementById('finalScore').innerText = `總得分：${challengeScore} / 100`;
+
+            const adviceBox = document.getElementById('learningAdvice');
+            if (challengeScore === 100) {
+                adviceBox.innerHTML = `🌟 <strong>完美大師！</strong> 你已經徹底擊碎了所有的數線迷思，完全掌握了兩點的距離與中點觀念！精靈城堡的圖書館隨時歡迎你來探索更難的幾何魔法喔！`;
+            } else if (challengeScore >= 70) {
+                adviceBox.innerHTML = `🌈 <strong>太棒了！</strong> 你的幾何感很好，大部分題目都難不倒你。再把錯題溫習一次，就能達到 100 分的完美魔法境界囉！`;
+            } else {
+                adviceBox.innerHTML = `🧚‍♀️ <strong>加油加油！</strong> 距離與中點是國中數學非常重要的基礎。建議你多使用上面的「互動滑桿」觀察點與點的移動幾何規律，再次發起挑戰吧！`;
+            }
+
+            const errorAnalysis = document.getElementById('errorAnalysis');
+            if (challengeErrors.length === 0) {
+                errorAnalysis.innerHTML = `<p class="text-center text-[#6AB085] font-bold text-24">💖 恭喜你！這次挑戰沒有答錯任何題目喔！你是最棒的！</p>`;
+            } else {
+                let html = `<h4 class="font-bold text-[#FF8B8B] mb-2 text-24"><i class="fa-solid fa-book-open"></i> 錯題寶典與精緻詳解</h4>`;
+                html += `<p class="mb-4">複習下面做錯的題目，了解背後的錯誤迷思，能讓大腦長出更多幾何肌肉喔：</p>`;
+                challengeErrors.forEach((err, idx) => {
+                    html += `
+                        <div class="p-5 border border-[#FAD0C9] bg-[#FFFDF9] rounded-2xl mb-4 space-y-2">
+                            <p class="font-bold text-[#5D5D5D]">❌ 第 ${idx + 1} 題：${err.q}</p>
+                            <p class="text-red-500 font-bold">你的回答：${err.user}</p>
+                            <p class="text-[#6AB085] font-bold">正確答案：${err.correct}</p>
+                            <div class="p-3 bg-white rounded-lg border border-dashed border-[#FAD0C9] text-18 text-[#6D6D6D]">
+                                ${err.expl}
+                            </div>
+                        </div>
+                    `;
+                });
+                errorAnalysis.innerHTML = html;
+            }
+        }
+    </script>
+</body>
+</html>
